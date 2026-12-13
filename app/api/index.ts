@@ -29,6 +29,12 @@ export type FooterNavigation = {
 
 const DESCRIPTION_MAX_LENGTH = 120;
 
+// 検索結果に表示される長さの目安(全角 120 文字前後)に合わせる。
+// meta / og / twitter と構造化データで、同じ値を使う
+export function toMetaDescription(description: string): string {
+  return truncate(deleteNewLine(description), DESCRIPTION_MAX_LENGTH);
+}
+
 type Ogp = {
   title: string;
   description: string;
@@ -281,11 +287,7 @@ export async function getMetadata(
     return false;
   }
 
-  // 検索結果に表示される長さの目安(全角 120 文字前後)に合わせる
-  const metaDescription = truncate(
-    deleteNewLine(description),
-    DESCRIPTION_MAX_LENGTH,
-  );
+  const metaDescription = toMetaDescription(description);
 
   return {
     metadataBase: new URL(BASE_URL),

@@ -24,6 +24,7 @@ import {
   getGlobalNavigation,
   getMetadata,
   getOgp,
+  toMetaDescription,
   getRootBlog,
   getSitemap,
 } from './index';
@@ -443,5 +444,13 @@ describe('getSitemap', () => {
   it('url:loop が無ければ空配列', async () => {
     get.mockResolvedValue({ data: {} });
     expect(await getSitemap()).toEqual([]);
+  });
+});
+
+describe('toMetaDescription', () => {
+  it('改行を除いてから 120 文字で切り詰める', () => {
+    expect(toMetaDescription('あ\n'.repeat(130))).toBe(
+      'あ'.repeat(120) + '...',
+    );
   });
 });

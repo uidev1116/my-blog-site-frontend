@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
   getTagRelationalEntries: vi.fn(),
   getBlogEntry: vi.fn(),
   getMetadata: vi.fn(),
+  getOgp: vi.fn(),
   notFound: vi.fn(() => {
     throw new Error('NEXT_NOT_FOUND');
   }),
@@ -14,7 +15,12 @@ vi.mock('../api', () => ({
   getTagRelationalEntries: m.getTagRelationalEntries,
   getBlogEntry: m.getBlogEntry,
 }));
-vi.mock('@/app/api', () => ({ getMetadata: m.getMetadata }));
+vi.mock('@/app/api', async (importOriginal) => ({
+  getMetadata: m.getMetadata,
+  getOgp: m.getOgp,
+  toMetaDescription: (await importOriginal<typeof import('@/app/api')>())
+    .toMetaDescription,
+}));
 vi.mock('next/navigation', () => ({ notFound: m.notFound }));
 vi.mock('../routes/BlogDetailRoute', () => ({ default: () => null }));
 
@@ -65,17 +71,62 @@ describe('/blog/[code]', () => {
     ]);
   });
 
+  const entry = {
+    code: 'a',
+    title: '記事',
+    path: '/blog/a/',
+    createdAt: new Date('2024-01-02T00:00:00Z'),
+    updatedAt: new Date('2025-01-02T00:00:00Z'),
+  };
+
   it('記事と関連記事を BlogDetailRoute に渡す', async () => {
-    m.getBlogEntry.mockResolvedValue({ code: 'a' });
+    m.getBlogEntry.mockResolvedValue(entry);
     m.getTagRelationalEntries.mockResolvedValue([{ code: 'b' }]);
+    m.getOgp.mockResolvedValue({ description: '説明' });
     const el = await BlogDetailPage(params);
+    const [, route] = el.props.children;
     // 下書きは、静的書き出しでは扱わない(プレビューは /blog/preview/)
     expect(m.getBlogEntry).toHaveBeenCalledWith('a');
     expect(m.getTagRelationalEntries).toHaveBeenCalledWith('a');
-    expect(el.props).toEqual({
-      entry: { code: 'a' },
+    expect(route.props).toEqual({
+      entry,
       relationalEntries: [{ code: 'b' }],
     });
+  });
+
+  it('構造化データとして BlogPosting を出す(description は meta と同じ値)', async () => {
+    m.getBlogEntry.mockResolvedValue({
+      ...entry,
+      user: { name: '著者', url: 'https://example.com/profile/' },
+    });
+    m.getTagRelationalEntries.mockResolvedValue([]);
+    m.getOgp.mockResolvedValue({ description: 'あ'.repeat(200) });
+    const el = await BlogDetailPage(params);
+    const [jsonLd] = el.props.children;
+    expect(m.getOgp).toHaveBeenCalledWith({ blog: 'blog', entry: 'a' });
+    expect(jsonLd.props.data).toMatchObject({
+      '@type': 'BlogPosting',
+      headline: '記事',
+      description: 'あ'.repeat(120) + '...',
+      url: 'https://example.com/blog/a/',
+      datePublished: '2024-01-02T00:00:00.000Z',
+      dateModified: '2025-01-02T00:00:00.000Z',
+      image: ['https://example.com/blog/a/opengraph-image'],
+      author: {
+        '@type': 'Person',
+        name: '著者',
+        url: 'https://example.com/profile/',
+      },
+    });
+  });
+
+  it('ユーザー情報が無ければ author を出さない', async () => {
+    m.getBlogEntry.mockResolvedValue(entry);
+    m.getTagRelationalEntries.mockResolvedValue([]);
+    m.getOgp.mockResolvedValue({ description: '説明' });
+    const el = await BlogDetailPage(params);
+    const [jsonLd] = el.props.children;
+    expect(jsonLd.props.data).not.toHaveProperty('author');
   });
 
   it('記事が無ければ notFound', async () => {

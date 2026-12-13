@@ -41,14 +41,33 @@ describe('/blog/page/[page]', () => {
       pager: { pages: [{ page: 2, path: '/x' }] },
     });
     const el = await BlogIndexPage(params('2'));
+    const [, route] = el.props.children;
     expect(m.getBlogEntries).toHaveBeenCalledWith({ page: 2 });
-    expect(el.props.pagination.currentPage).toBe(2);
-    expect(el.props.pagination.pages).toEqual([{ page: 2, path: '/x' }]);
+    expect(route.props.pagination.currentPage).toBe(2);
+    expect(route.props.pagination.pages).toEqual([{ page: 2, path: '/x' }]);
   });
 
   it('pager が無ければ pages は空配列', async () => {
     m.getBlogEntries.mockResolvedValue({ entries: [] });
     const el = await BlogIndexPage(params('1'));
-    expect(el.props.pagination.pages).toEqual([]);
+    expect(el.props.children[1].props.pagination.pages).toEqual([]);
+  });
+
+  it('構造化データとして、そのページの記事の ItemList を出す', async () => {
+    m.getBlogEntries.mockResolvedValue({
+      entries: [{ id: 1, path: '/blog/a/' }],
+    });
+    const el = await BlogIndexPage(params('2'));
+    const [itemList] = el.props.children;
+    expect(itemList.props.data).toMatchObject({
+      '@type': 'ItemList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          url: 'https://example.com/blog/a/',
+        },
+      ],
+    });
   });
 });

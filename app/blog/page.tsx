@@ -1,5 +1,7 @@
 import { getBlogEntries } from './api';
 import { Metadata } from 'next';
+import { JsonLd } from '@/app/components/JsonLd';
+import { buildItemList } from '@/app/lib/structuredData';
 import { getMetadata } from '../api';
 import BlogIndexRoute from './routes/BlogIndexRoute';
 
@@ -20,5 +22,10 @@ export default async function BlogIndexPage() {
     },
   };
 
-  return <BlogIndexRoute {...props} />;
+  return (
+    <>
+      <JsonLd data={buildItemList(entries)} />
+      <BlogIndexRoute {...props} />
+    </>
+  );
 }

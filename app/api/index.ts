@@ -226,7 +226,8 @@ export async function getOgp(acmsContext: AcmsPathParams = {}): Promise<Ogp> {
   return {
     title: String(title),
     description: String(description),
-    keywords: String(keywords),
+    // a-blog cms は未設定の値を false で返すことがあるため、文字列のときだけ使う
+    keywords: typeof keywords === 'string' ? keywords : '',
     ...(imagePath !== ''
       ? {
           image: {

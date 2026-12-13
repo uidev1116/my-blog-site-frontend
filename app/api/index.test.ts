@@ -276,6 +276,16 @@ describe('getOgp', () => {
       keywords: '',
     });
   });
+
+  // a-blog cms は未設定の値を false で返すことがある。"false" という文字列にしない
+  it.each([
+    ['false', false],
+    ['null', null],
+    ['数値', 0],
+  ])('keywords が %s なら空文字になる', async (_label, keywords) => {
+    get.mockResolvedValue({ data: { keywords } });
+    expect((await getOgp()).keywords).toBe('');
+  });
 });
 
 describe('getMetadata', () => {
@@ -344,6 +354,18 @@ describe('getMetadata', () => {
     expect(meta.twitter).not.toHaveProperty('creator');
     expect(meta).not.toHaveProperty('verification');
     expect(meta.keywords).toBeUndefined();
+  });
+
+  it('keywords が false なら keywords を出さない', async () => {
+    mockApis({ keywords: false });
+    const meta = await getMetadata();
+    expect(meta.keywords).toBeUndefined();
+  });
+
+  it('keywords が設定されていればそのまま出す', async () => {
+    mockApis({ keywords: 'Next.js,a-blog cms' });
+    const meta = await getMetadata();
+    expect(meta.keywords).toBe('Next.js,a-blog cms');
   });
 
   it.each([

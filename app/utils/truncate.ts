@@ -3,7 +3,9 @@ export default function truncate(
   length: number,
   end: string = '...',
 ) {
-  return [...string].length <= length
+  // 絵文字などのサロゲートペアを 1 文字として扱う(途中で切ると文字化けする)
+  const chars = [...string];
+  return chars.length <= length
     ? string
-    : `${string.substring(0, length)}${end}`;
+    : `${chars.slice(0, length).join('')}${end}`;
 }

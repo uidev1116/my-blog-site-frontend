@@ -10,4 +10,9 @@ describe('truncate', () => {
     expect(truncate('abcdef', 3)).toBe('abc...');
     expect(truncate('abcdef', 3, '…')).toBe('abc…');
   });
+
+  it('絵文字などのサロゲートペアを途中で切らず、1 文字として数える', () => {
+    expect(truncate('😀😀😀', 2)).toBe('😀😀...');
+    expect(truncate('a😀b', 2)).toBe('a😀...');
+  });
 });

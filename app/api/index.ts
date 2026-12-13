@@ -27,6 +27,8 @@ export type FooterNavigation = {
   target: '_blank' | '';
 };
 
+const DESCRIPTION_MAX_LENGTH = 120;
+
 type Ogp = {
   title: string;
   description: string;
@@ -279,14 +281,20 @@ export async function getMetadata(
     return false;
   }
 
+  // 検索結果に表示される長さの目安(全角 120 文字前後)に合わせる
+  const metaDescription = truncate(
+    deleteNewLine(description),
+    DESCRIPTION_MAX_LENGTH,
+  );
+
   return {
     metadataBase: new URL(BASE_URL),
     title,
-    description: deleteNewLine(truncate(description, 350)),
+    description: metaDescription,
     keywords: keywords || undefined,
     openGraph: {
       title,
-      description: deleteNewLine(truncate(description, 350)),
+      description: metaDescription,
       url: acmsPath({ blog, category, entry }) || '/',
       siteName: name,
       ...(image
@@ -306,7 +314,7 @@ export async function getMetadata(
     twitter: {
       card: 'summary_large_image',
       title,
-      description: deleteNewLine(truncate(description, 350)),
+      description: metaDescription,
       ...(twitterAccount ? { creator: `@${twitterAccount}` } : {}),
       ...(image
         ? {

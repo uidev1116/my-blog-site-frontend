@@ -356,6 +356,21 @@ describe('getMetadata', () => {
     expect(meta.keywords).toBeUndefined();
   });
 
+  it('description は 120 文字で切り詰め、meta・og・twitter で同じ値にする', async () => {
+    mockApis({ description: 'あ'.repeat(100) + 'い'.repeat(100) });
+    const meta = await getMetadata();
+    const expected = 'あ'.repeat(100) + 'い'.repeat(20) + '...';
+    expect(meta.description).toBe(expected);
+    expect(meta.openGraph?.description).toBe(expected);
+    expect(meta.twitter?.description).toBe(expected);
+  });
+
+  it('description が 120 文字以下なら切り詰めない', async () => {
+    mockApis({ description: 'あ'.repeat(120) });
+    const meta = await getMetadata();
+    expect(meta.description).toBe('あ'.repeat(120));
+  });
+
   it('keywords が false なら keywords を出さない', async () => {
     mockApis({ keywords: false });
     const meta = await getMetadata();

@@ -64,7 +64,9 @@ export default async function BlogDetailPage(props: {
       <JsonLd
         data={buildBlogPosting(entry, {
           description: toMetaDescription(description),
-          author: entry.author,
+          author: entry.user
+            ? { name: entry.user.name, url: entry.user.url || undefined }
+            : undefined,
         })}
       />
       <BlogDetailRoute entry={entry} relationalEntries={relationalEntries} />

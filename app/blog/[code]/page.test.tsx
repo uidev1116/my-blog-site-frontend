@@ -97,7 +97,7 @@ describe('/blog/[code]', () => {
   it('構造化データとして BlogPosting を出す(description は meta と同じ値)', async () => {
     m.getBlogEntry.mockResolvedValue({
       ...entry,
-      author: { name: '著者', url: 'https://example.com/profile/' },
+      user: { name: '著者', url: 'https://example.com/profile/' },
     });
     m.getTagRelationalEntries.mockResolvedValue([]);
     m.getOgp.mockResolvedValue({ description: 'あ'.repeat(200) });
@@ -120,7 +120,7 @@ describe('/blog/[code]', () => {
     });
   });
 
-  it('著者が無ければ author を出さない', async () => {
+  it('ユーザー情報が無ければ author を出さない', async () => {
     m.getBlogEntry.mockResolvedValue(entry);
     m.getTagRelationalEntries.mockResolvedValue([]);
     m.getOgp.mockResolvedValue({ description: '説明' });

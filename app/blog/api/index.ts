@@ -1,5 +1,5 @@
-import { isObject, isString, resolveRequestCache } from '@/app/utils';
-import type { BlogEntry, EntryAuthor, Tag } from '@/app/types';
+import { resolveRequestCache } from '@/app/utils';
+import type { BlogEntry, Tag } from '@/app/types';
 import type { AcmsPathParams } from '@uidev1116/acms-js-sdk/acmsPath';
 import acmsClient from '@/app/lib/acms';
 import { PREVIEW_KEY } from '@/app/config/acms';
@@ -190,18 +190,6 @@ export async function getTagRelationalEntries(
   }));
 }
 
-// body_detail モジュールの「ユーザー情報を表示」で出力される user から、著者を取り出す。
-// 公開する値(名前・URL)だけを持ち、メールアドレスなどは持たない
-function toEntryAuthor(user: unknown): EntryAuthor | undefined {
-  if (!isObject(user) || !isString(user.name) || user.name === '') {
-    return undefined;
-  }
-  return {
-    name: user.name,
-    ...(isString(user.url) && user.url !== '' ? { url: user.url } : {}),
-  };
-}
-
 export async function getBlogEntry(
   entryCode: string,
   isPreview: boolean = false,
@@ -226,8 +214,6 @@ export async function getBlogEntry(
   if (entry.ecd !== entryCode) {
     return null;
   }
-
-  const author = toEntryAuthor(entry.user);
 
   return {
     id: entry.eid,
@@ -259,7 +245,6 @@ export async function getBlogEntry(
       ogpImageBasePath: entry.blog.fields.ogp_image_base.value.path,
     },
     body: entry.body,
-    ...(author ? { author } : {}),
   };
 }
 

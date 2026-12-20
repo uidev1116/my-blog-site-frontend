@@ -28,7 +28,7 @@
     "eslint": "9.39.1",
     "eslint-config-next": "^16.5.3",
     "feed": "^6.0.0",
-    "flowbite": "^4.0.2",
+    "flowbite": "^5.0.0",
     "html-react-parser": "^6.1.13",
     "leaflet": "^1.9.4",
     "lozad": "^1.16.0",

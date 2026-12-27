@@ -60,14 +60,14 @@
     "flowbite-typography": "^1.0.5",
     "husky": "^9.1.7",
     "jsdom": "^31.3.0",
-    "lint-staged": "^17.7.0",
+    "lint-staged": "^17.7.1",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.1.17",
     "typescript": "~6.0.2",
     "vitest": "^5.0.3",
-    "wrangler": "^4.175.0",
+    "wrangler": "^4.177.0",
     "yaml": "^2.9.1"
   },
   "engines": {

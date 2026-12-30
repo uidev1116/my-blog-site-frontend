@@ -33,6 +33,20 @@ const mkEntry = (n) => ({
       ogp_image_base: { value: { path: `${ogpOrigin}/media/ogp.png?x=1` } },
     },
   },
+  // 本番の body_detail の形に合わせる。メールアドレスは、書き出した HTML に出ないことを確かめるために入れている
+  user: {
+    uid: 1,
+    name: 'テスト著者',
+    code: 'author',
+    status: 'open',
+    email: 'secret@example.com',
+    emailMobile: '',
+    url: 'https://example.com/profile/',
+    icon: `${base}/media/user1.png`,
+    largeIcon: null,
+    originalIcon: null,
+    fields: null,
+  },
   body: '<h2>見出し</h2><p>本文 <img src="http://127.0.0.1:8787/media/a.png" width="100" height="50" alt="a"></p>',
 });
 const items = [1, 2, 3].map(mkEntry);

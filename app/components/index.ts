@@ -13,6 +13,7 @@ export * from './EntryList';
 export * from './Footer';
 export * from './BlogSearchForm';
 export * from './Header';
+export * from './JsonLd';
 export * from './NextNProgress';
 export * from './Pagination';
 export * from './RichLink';

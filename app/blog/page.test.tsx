@@ -26,7 +26,8 @@ describe('/blog', () => {
     });
 
     const el = await BlogIndexPage();
-    expect(el.props).toEqual({
+    const [, route] = el.props.children;
+    expect(route.props).toEqual({
       entries: [{ id: 1 }],
       pagination: { currentPage: 1, previous, pages, next },
     });
@@ -35,11 +36,29 @@ describe('/blog', () => {
   it('pager が無ければ pages は空配列', async () => {
     m.getBlogEntries.mockResolvedValue({ entries: [] });
     const el = await BlogIndexPage();
-    expect(el.props.pagination).toEqual({
+    expect(el.props.children[1].props.pagination).toEqual({
       currentPage: 1,
       previous: undefined,
       pages: [],
       next: undefined,
+    });
+  });
+
+  it('構造化データとして、表示している記事の ItemList を出す', async () => {
+    m.getBlogEntries.mockResolvedValue({
+      entries: [{ id: 1, path: '/blog/a/' }],
+    });
+    const el = await BlogIndexPage();
+    const [itemList] = el.props.children;
+    expect(itemList.props.data).toMatchObject({
+      '@type': 'ItemList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          url: 'https://example.com/blog/a/',
+        },
+      ],
     });
   });
 });

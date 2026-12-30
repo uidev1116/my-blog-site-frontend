@@ -24,6 +24,13 @@ export type Entry = {
   body?: string;
 };
 
+// 構造化データ(JSON-LD)の author に使う、記事の著者
+export type EntryAuthor = {
+  name: string;
+  url?: string;
+};
+
 export type BlogEntry = Entry & {
   blog?: BlogBlog;
+  author?: EntryAuthor;
 };

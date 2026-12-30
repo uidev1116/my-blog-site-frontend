@@ -233,6 +233,54 @@ describe('getBlogEntry', () => {
     expect(entry?.summary).toBe('');
     expect(entry?.tags).toEqual([]);
   });
+
+  // body_detail モジュールの「ユーザー情報」で出力される user から、著者を取り出す。
+  // user の形は、本番の API のレスポンスに合わせている
+  it('ユーザー情報があれば、名前と URL を著者にする(メールアドレスなどは持たない)', async () => {
+    get.mockResolvedValue({
+      data: {
+        items: [
+          {
+            ...rawEntry,
+            user: {
+              uid: 1,
+              name: 'uidev',
+              code: 'uidev',
+              status: 'open',
+              email: 'secret@example.com',
+              emailMobile: '',
+              url: 'https://example.com/profile/',
+              icon: 'https://example.com/archives/usericon/user1.png',
+              largeIcon: null,
+              originalIcon: null,
+              fields: null,
+            },
+          },
+        ],
+      },
+    });
+    const entry = await getBlogEntry('a');
+    expect(entry?.author).toEqual({
+      name: 'uidev',
+      url: 'https://example.com/profile/',
+    });
+  });
+
+  it('ユーザーの URL が空なら、名前だけを著者にする', async () => {
+    get.mockResolvedValue({
+      data: { items: [{ ...rawEntry, user: { name: 'uidev', url: '' } }] },
+    });
+    expect((await getBlogEntry('a'))?.author).toEqual({ name: 'uidev' });
+  });
+
+  it.each([
+    ['ユーザー情報が無い', undefined],
+    ['名前が空', { name: '' }],
+    ['名前が文字列でない', { name: false }],
+  ])('%s なら著者を持たない', async (_label, user) => {
+    get.mockResolvedValue({ data: { items: [{ ...rawEntry, user }] } });
+    expect(await getBlogEntry('a')).not.toHaveProperty('author');
+  });
 });
 
 describe('getTagFilter', () => {
